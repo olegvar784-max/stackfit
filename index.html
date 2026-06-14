@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StackFit — социальный сервис стеков добавок</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#39FF8F">
+</head>
+<body>
+<button class="nav-toggle" id="navToggle"><i class="fa-solid fa-bars"></i></button>
+<div class="nav-scrim" id="navScrim"></div>
+
+<!-- ══ NAV ══ -->
+<nav class="nav" id="nav">
+  <div class="nav-logo" onclick="App.show('feed')">
+    <div class="nav-logo-icon">SF</div>
+    <div>
+      <div class="nav-logo-text">Stack<em>Fit</em></div>
+      <div class="nav-logo-sub">стеки добавок</div>
+    </div>
+  </div>
+
+  <!-- профиль мини -->
+  <div class="nav-profile" id="navProfile" onclick="App.show('profile')">
+    <div class="nav-avatar" id="navAvatar">?</div>
+    <div>
+      <div class="nav-profile-name" id="navName">Войди в аккаунт</div>
+      <div class="nav-profile-sub" id="navHandle">нажми чтобы настроить</div>
+    </div>
+  </div>
+
+  <div class="nav-links">
+    <button class="nav-link active" data-view="feed" onclick="App.show('feed')"><i class="fa-solid fa-house"></i>Лента</button>
+    <button class="nav-link" data-view="catalog" onclick="App.show('catalog')"><i class="fa-solid fa-layer-group"></i>Каталог</button>
+    <button class="nav-link" data-view="constructor" onclick="App.show('constructor')"><i class="fa-solid fa-wand-magic-sparkles"></i>Конструктор</button>
+    <button class="nav-link" data-view="mystacks" onclick="App.show('mystacks')">
+      <i class="fa-solid fa-star"></i>Мои стеки
+      <span class="nav-badge" id="myBadge" style="display:none"></span>
+    </button>
+    <button class="nav-link" data-view="profile" onclick="App.show('profile')"><i class="fa-solid fa-user"></i>Профиль</button>
+  </div>
+  <div class="nav-live">
+    <div class="nav-live-text"><span class="nav-live-dot"></span>В базе</div>
+    <div style="margin-top:5px" class="nav-live-text"><b id="navStackCount">—</b> стеков · <b id="navUserCount">—</b> участников</div>
+  </div>
+  <div class="nav-foot">© 2026 StackFit</div>
+</nav>
+
+<div class="page">
+
+<!-- ══ FEED VIEW ══ -->
+<div class="view active" id="view-feed">
+  <div class="wrap">
+    <div style="margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <div>
+        <span class="eyebrow"><i class="fa-solid fa-rss"></i>лента активности</span>
+        <h2 class="title">Что происходит</h2>
+      </div>
+      <button class="btn btn-neon btn-sm" onclick="App.openModal('addStackModal')"><i class="fa-solid fa-plus"></i>Добавить стек</button>
+    </div>
+
+    <!-- stats bar -->
+    <div class="stats-bar">
+      <div class="stat-cell green"><b id="statMass">—</b><span>Набор массы</span></div>
+      <div class="stat-cell blue"><b id="statEnd">—</b><span>Выносливость</span></div>
+      <div class="stat-cell orange"><b id="statLoss">—</b><span>Похудение</span></div>
+      <div class="stat-cell purple"><b id="statRec">—</b><span>Восстановление</span></div>
+    </div>
+
+    <div class="dash-grid">
+      <div>
+        <div class="panel-title"><i class="fa-solid fa-bolt"></i>Последние события</div>
+        <div class="feed" id="feedList"></div>
+      </div>
+      <div class="sidebar">
+        <div class="panel">
+          <div class="panel-title"><i class="fa-solid fa-user-plus"></i>Кого подписаться</div>
+          <div class="who-to-follow" id="whoToFollow"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><i class="fa-solid fa-fire"></i>Топ стеки</div>
+          <div id="topStacks"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CATALOG VIEW ══ -->
+<div class="view" id="view-catalog">
+  <div class="wrap">
+    <div style="margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <div>
+        <span class="eyebrow"><i class="fa-solid fa-layer-group"></i>каталог</span>
+        <h2 class="title">Все стеки</h2>
+      </div>
+      <button class="btn btn-neon btn-sm" onclick="App.openModal('addStackModal')"><i class="fa-solid fa-plus"></i>Добавить стек</button>
+    </div>
+    <div class="filter-bar">
+      <div class="search-wrap"><i class="fa-solid fa-magnifying-glass"></i>
+        <input class="search-input" id="searchInput" placeholder="Поиск по названию или добавке…">
+      </div>
+    </div>
+    <div class="chips" id="filterChips">
+      <button class="chip active" data-goal="all">Все</button>
+      <button class="chip" data-goal="mass">💪 Масса</button>
+      <button class="chip" data-goal="endurance">🏃 Выносливость</button>
+      <button class="chip" data-goal="loss">🔥 Похудение</button>
+      <button class="chip" data-goal="recovery">🌙 Восстановление</button>
+    </div>
+    <div class="cards-grid" id="cardsGrid">
+      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONSTRUCTOR VIEW ══ -->
+<div class="view" id="view-constructor">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow blue"><i class="fa-solid fa-wand-magic-sparkles"></i>умный подбор</span>
+      <h2 class="title">Конструктор стека</h2>
+      <p class="lead">Три шага — персональный стек с дозировками.</p>
+    </div>
+    <div class="constructor-wrap">
+      <div class="wizard-steps">
+        <div class="wstep active" id="ws1"><div class="wstep-num">1</div><div class="wstep-label">Цель</div></div>
+        <div class="wstep" id="ws2"><div class="wstep-num">2</div><div class="wstep-label">Уровень</div></div>
+        <div class="wstep" id="ws3"><div class="wstep-num">3</div><div class="wstep-label">Настройки</div></div>
+        <div class="wstep" id="ws4"><div class="wstep-num">4</div><div class="wstep-label">Результат</div></div>
+      </div>
+      <div class="wizard-panel active" id="wp1">
+        <h3>Выбери цель</h3>
+        <div class="goal-grid">
+          <button class="goal-btn" onclick="App.selGoal('mass',this)"><span class="goal-icon">💪</span><div class="goal-name">Набор массы</div><div class="goal-desc">Рост мышц и силы</div></button>
+          <button class="goal-btn" onclick="App.selGoal('endurance',this)"><span class="goal-icon">🏃</span><div class="goal-name">Выносливость</div><div class="goal-desc">Бег, велоспорт, плавание</div></button>
+          <button class="goal-btn" onclick="App.selGoal('loss',this)"><span class="goal-icon">🔥</span><div class="goal-name">Похудение</div><div class="goal-desc">Жиросжигание с сохранением мышц</div></button>
+          <button class="goal-btn" onclick="App.selGoal('recovery',this)"><span class="goal-icon">🌙</span><div class="goal-name">Восстановление</div><div class="goal-desc">Сон, суставы, регенерация</div></button>
+        </div>
+        <div class="wizard-nav"><span></span><button class="btn btn-neon" id="step1Next" onclick="App.wNext(1)" disabled><i class="fa-solid fa-arrow-right"></i>Далее</button></div>
+      </div>
+      <div class="wizard-panel" id="wp2">
+        <h3>Твой уровень</h3>
+        <div class="level-grid">
+          <button class="level-btn" onclick="App.selLevel('beginner',this)"><span class="level-emoji">🌱</span><div class="level-name">Новичок</div><div class="level-desc">До 1 года</div></button>
+          <button class="level-btn" onclick="App.selLevel('intermediate',this)"><span class="level-emoji">⚡</span><div class="level-name">Средний</div><div class="level-desc">1–3 года</div></button>
+          <button class="level-btn" onclick="App.selLevel('advanced',this)"><span class="level-emoji">🔥</span><div class="level-name">Продвинутый</div><div class="level-desc">3+ лет</div></button>
+        </div>
+        <div class="wizard-nav"><button class="btn btn-ghost" onclick="App.wBack(2)"><i class="fa-solid fa-arrow-left"></i>Назад</button><button class="btn btn-neon" id="step2Next" onclick="App.wNext(2)" disabled><i class="fa-solid fa-arrow-right"></i>Далее</button></div>
+      </div>
+      <div class="wizard-panel" id="wp3">
+        <h3>Настройки</h3>
+        <div class="prefs-grid">
+          <div class="pref-item"><div><div class="pref-label">Без кофеина</div><div class="pref-sub">Убрать стимуляторы</div></div><label class="toggle"><input type="checkbox" id="prefNoCaf"><span class="toggle-slider"></span></label></div>
+          <div class="pref-item"><div><div class="pref-label">Веганский</div><div class="pref-sub">Только растительные</div></div><label class="toggle"><input type="checkbox" id="prefVegan"><span class="toggle-slider"></span></label></div>
+          <div class="pref-item"><div><div class="pref-label">Минимальный</div><div class="pref-sub">Только 3–4 добавки</div></div><label class="toggle"><input type="checkbox" id="prefMin"><span class="toggle-slider"></span></label></div>
+          <div class="pref-item"><div><div class="pref-label">Бюджетный</div><div class="pref-sub">Доступные варианты</div></div><label class="toggle"><input type="checkbox" id="prefBudget"><span class="toggle-slider"></span></label></div>
+        </div>
+        <div class="wizard-nav"><button class="btn btn-ghost" onclick="App.wBack(3)"><i class="fa-solid fa-arrow-left"></i>Назад</button><button class="btn btn-neon" onclick="App.wNext(3)"><i class="fa-solid fa-bolt"></i>Собрать</button></div>
+      </div>
+      <div class="wizard-panel" id="wp4">
+        <h3>Твой стек</h3>
+        <div class="result-card" id="resultCard"></div>
+        <div class="wizard-nav"><button class="btn btn-ghost" onclick="App.wBack(4)"><i class="fa-solid fa-arrow-left"></i>Изменить</button><button class="btn btn-neon" onclick="App.saveResult()"><i class="fa-solid fa-floppy-disk"></i>Сохранить</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MY STACKS VIEW ══ -->
+<div class="view" id="view-mystacks">
+  <div class="wrap">
+    <div style="margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <div>
+        <span class="eyebrow purple"><i class="fa-solid fa-star"></i>личное</span>
+        <h2 class="title">Мои стеки</h2>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-outline btn-sm" onclick="App.show('constructor')"><i class="fa-solid fa-wand-magic-sparkles"></i>Конструктор</button>
+        <button class="btn btn-neon btn-sm" onclick="App.openModal('addStackModal')"><i class="fa-solid fa-plus"></i>Добавить</button>
+      </div>
+    </div>
+    <div id="myStacksContent"></div>
+  </div>
+</div>
+
+<!-- ══ PROFILE VIEW ══ -->
+<div class="view" id="view-profile">
+  <div class="wrap">
+    <div class="profile-header" id="profileHeader"></div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap">
+      <div style="flex:1;min-width:280px">
+        <div class="panel-title" style="margin-bottom:14px"><i class="fa-solid fa-layer-group" style="color:var(--neon-green)"></i>Мои публикации</div>
+        <div class="cards-grid" id="profileStacksGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /page -->
+
+<!-- ══ MODALS ══ -->
+
+<!-- DETAIL -->
+<div class="overlay" id="detailModal">
+  <div class="modal wide">
+    <button class="modal-close" onclick="App.closeModal('detailModal')"><i class="fa-solid fa-xmark"></i></button>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+      <h3 id="mName" style="margin-bottom:0">—</h3>
+    </div>
+    <p class="m-sub" id="mSub">—</p>
+    <div class="share-bar">
+      <i class="fa-solid fa-link" style="color:var(--text-muted);font-size:12px;flex-shrink:0"></i>
+      <span class="share-link" id="mShareLink">stackfit.ru/stack/...</span>
+      <button class="btn btn-ghost btn-sm" onclick="App.copyLink()"><i class="fa-solid fa-copy"></i>Скопировать</button>
+    </div>
+    <div class="detail-supps" id="mSupps"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+      <button class="btn btn-neon btn-sm" onclick="App.copyStack()"><i class="fa-solid fa-copy"></i>Скопировать стек</button>
+      <button class="btn btn-outline btn-sm" id="mLikeBtn"><i class="fa-regular fa-heart"></i>Лайкнуть</button>
+      <button class="btn btn-ghost btn-sm" id="mFollowBtn"><i class="fa-solid fa-user-plus"></i>Подписаться</button>
+    </div>
+    <div class="comments-section">
+      <div class="comments-title"><i class="fa-solid fa-comment" style="margin-right:6px"></i>Комментарии <span id="commCount"></span></div>
+      <div class="comments-list" id="commentsList"></div>
+      <div class="comment-input-row">
+        <input class="comment-input" id="commentInput" placeholder="Написать комментарий…">
+        <button class="btn btn-neon btn-sm" onclick="App.addComment()"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD STACK -->
+<div class="overlay" id="addStackModal">
+  <div class="modal">
+    <button class="modal-close" onclick="App.closeModal('addStackModal')"><i class="fa-solid fa-xmark"></i></button>
+    <h3>Новый стек</h3>
+    <p class="m-sub">Поделись своим набором с сообществом</p>
+    <div class="field"><label>Название</label><input id="asName" placeholder="Например: Ночной масс-набор"></div>
+    <div class="field"><label>Цель</label>
+      <select id="asGoal"><option value="mass">💪 Набор массы</option><option value="endurance">🏃 Выносливость</option><option value="loss">🔥 Похудение</option><option value="recovery">🌙 Восстановление</option></select>
+    </div>
+    <div class="field">
+      <label>Добавки (название + дозировка)</label>
+      <div class="supp-add-row">
+        <input id="asSupp" placeholder="Протеин 30г">
+        <button class="btn btn-outline btn-sm" onclick="App.addSuppToForm()"><i class="fa-solid fa-plus"></i></button>
+      </div>
+      <div class="supp-chips" id="asSuppChips"></div>
+    </div>
+    <div class="field"><label>Описание</label><textarea id="asDesc" placeholder="Когда принимать, результаты…"></textarea></div>
+    <button class="btn btn-neon" style="width:100%" onclick="App.addStack()"><i class="fa-solid fa-floppy-disk"></i>Опубликовать</button>
+  </div>
+</div>
+
+<!-- PROFILE SETUP -->
+<div class="overlay" id="profileModal">
+  <div class="modal">
+    <button class="modal-close" onclick="App.closeModal('profileModal')"><i class="fa-solid fa-xmark"></i></button>
+    <h3>Настройка профиля</h3>
+    <p class="m-sub">Как тебя будут видеть другие участники</p>
+    <div class="field"><label>Имя</label><input id="pName" placeholder="IronMike"></div>
+    <div class="field"><label>@Никнейм</label><input id="pHandle" placeholder="ironmike"></div>
+    <div class="field"><label>О себе</label><textarea id="pBio" placeholder="Натуральный атлет, 5 лет в зале…" style="min-height:60px"></textarea></div>
+    <div class="field"><label>Аватар</label>
+      <div class="avatar-grid" id="avatarGrid"></div>
+    </div>
+    <button class="btn btn-neon" style="width:100%" onclick="App.saveProfile()"><i class="fa-solid fa-floppy-disk"></i>Сохранить</button>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<script src="app.js"></script>
+</body>
+</html>

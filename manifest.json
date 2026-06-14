@@ -1,0 +1,16 @@
+{
+  "name": "StackFit",
+  "short_name": "StackFit",
+  "description": "Социальный сервис для подбора и обмена стеками спортивных добавок",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0A0F",
+  "theme_color": "#39FF8F",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
